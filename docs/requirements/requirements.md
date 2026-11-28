@@ -91,7 +91,9 @@ Everything on this tab is a requirement unless this section says otherwise. The 
 
 **AC-1** Ruru ships as five parts, all in one app bundle: a sandboxed Mail extension, Ruru for Mail; a separate service that does all parsing and cryptography; a signed build of Sequoia's keystore server carrying the keychain backend; a key manager app, Ruru Keys; and, from the second release, a command-line tool, ruru. All of them reach keys only through Sequoia's keystore and certificate store, which keep keys wherever the user chooses. By default, secret keys are in the macOS keychain.
 
-**AC-2** ```mermaid
+**AC-2** The diagram shows the components and what calls what.
+
+```mermaid
 ---
 title: Every part of Ruru reaches keys through Sequoia
 ---
