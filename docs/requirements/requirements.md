@@ -81,7 +81,7 @@ Everything on this tab is a requirement unless this section says otherwise. The 
 | **PT-3** | Intel Macs from 2019–2020: MacBook Pro 16-inch 2019, MacBook Pro 13-inch 2020 with four ports, iMac 2020, Mac Pro 2019 | macOS 26 Tahoe, the last Intel release ([compatible Macs](https://www.macrumors.com/2025/06/09/macos-tahoe-compatible-macs/)) | Target, best effort (see below) |
 | **PT-4** | manta, Mac mini 2018 (Intel, T2) | macOS 15 Sequoia ([Tahoe drops it](https://heise.de/-10438678)) | Stretch goal, from macOS 15.5 |
 
-**PT-5** One universal binary (arm64 and x86\_64) serves all of them. Supported now: macOS 26 and 27 on Apple silicon, and macOS 26 on Intel, best effort. Ruru supports the current macOS release and the one before it. When a new release ships, the oldest is dropped at Ruru's next release, announced in advance. macOS 26 is the last Intel release, so Intel support ends when it is dropped. The universal binary's minimum is the oldest supported release.
+**PT-5** One universal binary (arm64 and x86_64) serves all of them. Supported now: macOS 26 and 27 on Apple silicon, and macOS 26 on Intel, best effort. Ruru supports the current macOS release and the one before it. When a new release ships, the oldest is dropped at Ruru's next release, announced in advance. macOS 26 is the last Intel release, so Intel support ends when it is dropped. The universal binary's minimum is the oldest supported release.
 
 **PT-6** **Stretch goal:** also support macOS 15 Sequoia from 15.5, so that manta stays usable without buying a new Mac. It's the one exception to the support rule above, and it goes ahead only if Mail's extension support on 15.5 has the hooks Ruru needs and is stable enough there. The functional specification lists any gaps it finds. The universal binary's minimum would then be 15.5. GPGTools report that Mail extensions are much less stable before 15.5 ([known issues](https://gpgtools.org/sonoma)).
 
@@ -91,7 +91,9 @@ Everything on this tab is a requirement unless this section says otherwise. The 
 
 **AC-1** Ruru ships as five parts, all in one app bundle: a sandboxed Mail extension, Ruru for Mail; a separate service that does all parsing and cryptography; a signed build of Sequoia's keystore server carrying the keychain backend; a key manager app, Ruru Keys; and, from the second release, a command-line tool, ruru. All of them reach keys only through Sequoia's keystore and certificate store, which keep keys wherever the user chooses. By default, secret keys are in the macOS keychain.
 
-**AC-2** ```mermaid
+**AC-2** The diagram shows the components and what calls what.
+
+```mermaid
 ---
 title: Every part of Ruru reaches keys through Sequoia
 ---

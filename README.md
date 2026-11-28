@@ -6,17 +6,19 @@ A team of AI coding agents builds and maintains Ruru, under the direction of one
 
 ## Status
 
-The product requirements are at version 1.0. Nothing has been built yet: the next step is the functional specifications.
+The product requirements are at version 1.0, and the implementation plan is a draft. Nothing has been built yet: the plan's first milestones are the foundations and the early tests.
 
 ## What's here
 
 - [docs/requirements/requirements.md](docs/requirements/requirements.md): the product requirements. They are authoritative, and every functional specification cites their IDs.
 - [docs/requirements/project.md](docs/requirements/project.md): why Ruru exists and how the work is run.
 - [docs/requirements/cross-checks.md](docs/requirements/cross-checks.md): the requirements checked against RFC 9787 and against what Mail allows.
+- [docs/plan.md](docs/plan.md): the implementation plan, with milestones and success criteria.
 - [docs/decisions/](docs/decisions/README.md): the reasons behind requirements, one record each.
 - [docs/reviews/](docs/reviews/README.md): the fresh-reader reviews of the requirements.
 - [docs/context/](docs/context/README.md): working notes that the agents leave for the next session.
-- [AGENTS.md](AGENTS.md): instructions for the agents.
+- [AGENTS.md](AGENTS.md): instructions for the agents, and where they start.
+- [tools/](tools/): tools for working on the repo, such as check-ids, which checks the requirement IDs used across docs/.
 
 The code for the service, the key manager, the command-line tool and the signed keystore server will live here too. The macOS keychain backend for Sequoia's keystore gets a repo of its own, so that it can be offered upstream, and the Mail extension is in a private repo for now.
 

@@ -1,0 +1,220 @@
+#!/bin/sh
+#
+# check-ids: check the requirement IDs used across docs/.
+#
+# Usage: tools/check-ids [file ...]
+#
+# 1. Each ID is defined once, in docs/requirements/requirements.md. A bold
+#    ID, such as **US-4.3**, is a definition; any other mention is a citation.
+# 2. Every ID cited in the requirements, the plan, the decision records, the
+#    context notes, the specifications and any files named is defined. A
+#    story number, such as US-4, stands for all of its criteria. A line that
+#    says "withdrawn" may cite withdrawn IDs.
+# 3. In docs/plan.md, the first sentence of each Scope line, of the
+#    Throughout section and of the After the first release section together
+#    assign every ID exactly once. "AC-1 to AC-10" is a range.
+#
+# The fresh-reader reviews are not checked: they describe drafts.
+#
+# Written for POSIX sh and POSIX awk. Exits 0 when everything checks out,
+# and 1 otherwise.
+
+set -eu
+
+cd "$(dirname "$0")/.."
+
+req=docs/requirements/requirements.md
+plan=docs/plan.md
+
+files=
+for d in docs/requirements docs/decisions docs/context docs/specs
+do
+  if [ -d "$d" ]
+  then
+    files="$files $(find "$d" -name '*.md' | sort)"
+  fi
+done
+if [ -f "$plan" ]
+then
+  files="$files $plan"
+fi
+
+# shellcheck disable=SC2086
+awk -v req="$req" -v plan="$plan" '
+# Find the IDs in s, in order: tok[1..n], with where each starts and ends.
+function scan(s,    rest, off, pos, t, c, p, n) {
+  n = 0
+  off = 0
+  rest = s
+  while (match(rest, /[A-Z]+-[0-9]+(\.[0-9]+)?/)) {
+    t = substr(rest, RSTART, RLENGTH)
+    pos = off + RSTART
+    c = (pos > 1) ? substr(s, pos - 1, 1) : ""
+    p = t
+    sub(/-.*/, "", p)
+    if (c !~ /[A-Za-z0-9_.-]/ && (p in prefix)) {
+      n++
+      tok[n] = t
+      tbeg[n] = pos
+      tend[n] = pos + RLENGTH
+    }
+    off += RSTART + RLENGTH - 1
+    rest = substr(rest, RSTART + RLENGTH)
+  }
+  return n
+}
+
+# Split an ID into its prefix, story (0 outside the stories) and number.
+function parts(t,    a) {
+  if (t ~ /^US-[0-9]+\.[0-9]+$/) {
+    split(substr(t, 4), a, ".")
+    ppre = "US"
+    pmaj = a[1] + 0
+    pmin = a[2] + 0
+  } else {
+    split(t, a, "-")
+    ppre = a[1]
+    pmaj = 0
+    pmin = a[2] + 0
+  }
+}
+
+function known(t) {
+  return (t in def) || (t ~ /^US-[0-9]+$/ && (t in story))
+}
+
+function assign(t,    k) {
+  if (t in def) {
+    got[t]++
+  } else if (t ~ /^US-[0-9]+$/) {
+    for (k = 1; k <= nid; k++) {
+      if (id[k] ~ ("^" t "\\.")) {
+        got[id[k]]++
+      }
+    }
+  }
+}
+
+function assignrange(a, b,    k, apre, amaj, amin, bmaj, bmin) {
+  parts(a)
+  apre = ppre
+  amaj = pmaj
+  amin = pmin
+  parts(b)
+  bmaj = pmaj
+  bmin = pmin
+  for (k = 1; k <= nid; k++) {
+    if (idpre[k] != apre) {
+      continue
+    }
+    if (idmaj[k] < amaj || (idmaj[k] == amaj && idmin[k] < amin)) {
+      continue
+    }
+    if (idmaj[k] > bmaj || (idmaj[k] == bmaj && idmin[k] > bmin)) {
+      continue
+    }
+    got[id[k]]++
+  }
+}
+
+# Assign the IDs in the first sentence of s.
+function assignall(s,    i, n) {
+  if (match(s, /\. /)) {
+    s = substr(s, 1, RSTART)
+  }
+  n = scan(s)
+  for (i = 1; i <= n; i++) {
+    if (i < n && substr(s, tend[i], tbeg[i + 1] - tend[i]) == " to ") {
+      assignrange(tok[i], tok[i + 1])
+      i++
+    } else {
+      assign(tok[i])
+    }
+  }
+  planned = 1
+}
+
+FNR == 1 {
+  fence = 0
+  fileno++
+}
+
+# The first file is the requirements, read for definitions.
+fileno == 1 {
+  rest = $0
+  while (match(rest, /\*\*[A-Z]+-[0-9]+(\.[0-9]+)?\*\*/)) {
+    t = substr(rest, RSTART + 2, RLENGTH - 4)
+    rest = substr(rest, RSTART + RLENGTH)
+    if (def[t]++) {
+      printf "%s: %s is defined more than once\n", req, t
+      bad = 1
+      continue
+    }
+    nid++
+    id[nid] = t
+    parts(t)
+    idpre[nid] = ppre
+    idmaj[nid] = pmaj
+    idmin[nid] = pmin
+    prefix[ppre] = 1
+    if (ppre == "US") {
+      story["US-" pmaj] = 1
+    }
+  }
+  next
+}
+
+/^```/ {
+  fence = !fence
+}
+
+# Every file, the requirements again among them, is read for citations.
+!fence && !/withdrawn/ {
+  n = scan($0)
+  for (i = 1; i <= n; i++) {
+    if (!known(tok[i])) {
+      printf "%s:%d: %s is not defined\n", FILENAME, FNR, tok[i]
+      bad = 1
+    }
+  }
+}
+
+FILENAME == plan && /^## / {
+  section = substr($0, 4)
+  first = 1
+  next
+}
+
+FILENAME == plan && /^\*\*Scope\.\*\* / {
+  assignall(substr($0, 12))
+}
+
+FILENAME == plan && first && NF {
+  if (section == "Throughout" || section == "After the first release") {
+    assignall($0)
+  }
+  first = 0
+}
+
+END {
+  if (planned) {
+    for (k = 1; k <= nid; k++) {
+      if (!(id[k] in got)) {
+        printf "%s: %s is not assigned to a milestone\n", plan, id[k]
+        bad = 1
+      } else if (got[id[k]] > 1) {
+        printf "%s: %s is assigned more than once\n", plan, id[k]
+        bad = 1
+      }
+    }
+  }
+  if (bad) {
+    exit 1
+  }
+  printf "%d IDs defined; every citation is defined", nid
+  if (planned) {
+    printf ", and the plan assigns every ID once"
+  }
+  printf ".\n"
+}
+' "$req" $files "$@"
