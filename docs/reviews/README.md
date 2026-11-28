@@ -10,4 +10,4 @@ Before version 1.0, the requirements were reviewed five times by a reader with n
 | [Fourth](04-fourth-review.md) | Draft of 28 November 2026 | Nearly: the keystore server's specification needed one answer first |
 | [Fifth](05-fifth-review.md) | Draft of 28 November 2026 | Yes, with no blockers |
 
-The four items the fifth review flagged as safety-related were settled before version 1.0, and the rest were left for the specification writers to decide and log.
+The four items the fifth review flagged as safety-related were settled before version 1.0, and the rest were left for the specification writers to decide and log. [How to run a review](how-to-review.md) gives the brief.

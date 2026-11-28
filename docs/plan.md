@@ -8,6 +8,7 @@ This plan puts the first release in order: eight milestones, each with the requi
 
 - **Scope** lists the requirement IDs a milestone delivers. Every requirement in version 1.0 is assigned to exactly one milestone, to "Throughout", or to "After the first release". A milestone may start work on later requirements, but it is judged only on its own.
 - **Specifications first** names the functional specifications written before the milestone's code. They go in docs/specs/, one milestone ahead of the code, and each settles and logs the points the requirements leave open in its area, including those in the [fifth review](reviews/05-fifth-review.md).
+- **Checking the plan.** tools/check-ids confirms that every requirement is assigned exactly once. It counts the IDs in the first sentence of each Scope line, of Throughout and of After the first release, so a mention of an ID that isn't being assigned goes in a later sentence.
 - **Success criteria** are pass or fail, and each cites the requirements or tests it proves. The maintainer checks them at the milestone review and closes the milestone, or doesn't.
 - **The maintainer's part** lists what only the maintainer can do: decisions, signing, and using Ruru day to day.
 - Milestone numbers are never reused. A milestone that is split or dropped leaves its number behind, as requirement IDs do.
@@ -47,7 +48,7 @@ The maintainer:
 2. The maintainer signs and notarises it (QA-11).
 3. In CI, the service answers the extension–service protocol's ping from a test client, and hands a message back unchanged.
 4. CI fails a build that links anything outside the public SDK (AC-23), and reports dependencies without pinned checksums or with known vulnerabilities (SEC-25).
-5. A check in CI confirms that every requirement ID cited in docs/specs/ and in this plan exists.
+5. CI runs tools/check-ids, which confirms that every requirement ID cited in docs/ exists and that this plan assigns every requirement once.
 6. Every change so far arrived as a pull request with tests, and no agent holds signing or notarisation credentials (Governance).
 
 **The maintainer's part.** Signing and notarising the first build, and merging.
@@ -202,7 +203,7 @@ Not planned in detail yet: the second release (US-10.4, US-13, US-14 and the web
 
 ## Open questions
 
-- **Daily use.** The daily-use criteria in M3, M4 and M5 need the maintainer's everyday Mail on a supported macOS: 26 or 27. That means either moving everyday mail to the M1 Mac or another new one, or bringing forward the stretch goal of macOS 15.5 on manta (GN-10, PT-6). Which? (Blocks M3.)
+- **Daily use.** The daily-use criteria in M3, M4 and M5 need the maintainer's everyday Mail on a supported macOS: 26 or 27. That means either moving everyday mail to the M1 Mac or another new one, or bringing forward the stretch goal of macOS 15.5 on manta (GN-10, PT-6). The archive corpus has a narrower need: QA-2 runs it on the maintainer's own Apple silicon Mac on a supported macOS, and the archive never leaves that Mac, so neither manta nor a test Mac the agents share will do unless it is the maintainer's own. Which Mac does each? (Blocks M3.)
 - **Test mail accounts.** The committed corpus and the interoperability criteria need test accounts with Thunderbird, Proton Mail, Mailvelope, GnuPG and Delta Chat users at the other end. Which accounts, and who holds them? (Blocks M3.)
 - **Private repo minutes.** strandkip/ruru-mail is private, so its CI minutes come out of a limited allowance, and macOS minutes cost more. Is that acceptable, or does the extension's CI run elsewhere? (Blocks M0.)
 
