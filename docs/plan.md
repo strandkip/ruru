@@ -2,7 +2,7 @@
 
 Draft, 28 November 2026. Written against the [requirements](requirements/requirements.md), version 1.0.
 
-This plan puts the first release in order: seven milestones, each with the requirements it delivers, the specifications it needs first, and the success criteria that close it. It gives no dates, because the pace of the work isn't known yet; the maintainer reviews the pace after M1 and can add dates then.
+This plan puts the first release in order: eight milestones, each with the requirements it delivers, the specifications it needs first, and the success criteria that close it. It gives no dates, because the pace of the work isn't known yet; the maintainer reviews the pace after M2 and can add dates then.
 
 ## How to read this plan
 
@@ -17,8 +17,8 @@ This plan puts the first release in order: seven milestones, each with the requi
 - **Unknowns first.** The early tests come before the specifications are settled, because a fallback can change the design (How to read this document, Early tests).
 - **Reading before sending.** Reading fails open and sending fails closed (FB-1), so mistakes in reading cost less while the parts are new.
 - **Verifying before decrypting.** Verifying needs only public keys, so the trust model is built and used before the keychain backend and authorisation arrive.
-- **Usable at every step.** From M2 on, each milestone ends with something the maintainer uses in Mail every day. GPG Mail is already switched off, so nothing competes with it (SU-3).
-- **Independent review.** The security reviews at M4 and M6 are done by an agent that hasn't seen the work being reviewed.
+- **Usable at every step.** From M3 on, each milestone ends with something the maintainer uses in Mail every day. GPG Mail is already switched off, so nothing competes with it (SU-3).
+- **Independent review.** The security reviews at M5 and M7 are done by an agent that hasn't seen the work being reviewed.
 
 ## Throughout
 
@@ -30,13 +30,13 @@ The maintainer:
 
 1. Enrols in the Apple Developer Program as an individual (Governance). The team ID fixes the app group and keychain access group (AC-29), so it comes before any code that depends on it.
 2. Settles the names of the other two repos, proposed as strandkip/sequoia-keystore-keychain and strandkip/ruru-mail (Project organisation), and creates them.
-3. Answers the open questions at the end of this plan that block M0 and M1.
+3. Answers each open question at the end of this plan before the milestone it blocks.
 
 ## M0: Foundations
 
-**Goal.** An empty but real Ruru: every part builds, is signed and notarised, and installs, and the agents' workflow runs.
+**Goal.** An empty but real Ruru: every part builds and is signed and notarised, and the agents' workflow runs. M0 needs no Mac running macOS 26 or 27: builds and tests run on GitHub's macOS runners, and the maintainer signs on their own Mac.
 
-**Scope.** AC-1 to AC-10, AC-23 to AC-25, AC-29, AC-30, PT-5, SEC-25, QA-11, and ET-16, which decides the architecture and so runs first.
+**Scope.** AC-1 to AC-10, AC-23 to AC-25, AC-29, AC-30, PT-5, SEC-25 and QA-11.
 
 **Specifications first.**
 - Build, repos and CI: the repo layout, the Rust core crate, the Xcode projects, the universal build, dependency pinning, and the hand-over of unsigned builds to the maintainer for signing.
@@ -44,38 +44,55 @@ The maintainer:
 
 **Success criteria.**
 1. CI builds one universal bundle (arm64 and x86_64) holding all five parts from a tagged commit (AC-1, PT-5).
-2. The maintainer signs and notarises it, and it installs on macOS 26 and 27. Mail lists the extension, and the extension hands every message back untouched (QA-11).
-3. The sandboxed extension reaches the service's launch agent through the app group name and gets an answer, or ET-16's fallback is adopted and the requirements are changed to match (ET-16, AC-9).
+2. The maintainer signs and notarises it (QA-11).
+3. In CI, the service answers the extension–service protocol's ping from a test client, and hands a message back unchanged.
 4. CI fails a build that links anything outside the public SDK (AC-23), and reports dependencies without pinned checksums or with known vulnerabilities (SEC-25).
 5. A check in CI confirms that every requirement ID cited in docs/specs/ and in this plan exists.
 6. Every change so far arrived as a pull request with tests, and no agent holds signing or notarisation credentials (Governance).
 
 **The maintainer's part.** Signing and notarising the first build, and merging.
 
-## M1: Early tests answered
+## M1: A Mac for testing
+
+**Goal.** A Mac running macOS 26 or 27, with Mail signed in to test accounts, that the agents can reach to run tests against Mail. Without one, nothing that needs Mail itself can be tested, which is most of M2 and every milestone after it.
+
+**Scope.** No requirements of its own. It makes possible the testing that the early tests and the platform suite need.
+
+**Specifications first.** None.
+
+**Success criteria.**
+1. A Mac runs macOS 26 or 27, preferably Apple silicon, so that it can also run macOS 26 and 27 in virtual machines (QA-6).
+2. Mail on it is signed in to at least one test account that holds no real mail.
+3. The agents can install a build on it, drive Mail, and collect the results, without the maintainer at the keyboard for each run.
+4. The M0 bundle installs there, Mail lists the extension, and the extension hands every message back untouched.
+
+**The maintainer's part.** All of it: choosing the Mac, setting it up, and deciding how the agents reach it. M1 can happen alongside M0, at whatever point suits, but M2 can't start without it.
+
+## M2: Early tests answered
 
 **Goal.** Every early test has an answer, and every "no" has its fallback adopted.
 
-**Scope.** ET-1 to ET-6, ET-8 to ET-10, ET-13 to ET-15, and ET-17 to ET-26. ET-7, ET-11, ET-12 and ET-23 are withdrawn.
+**Scope.** ET-1 to ET-6, ET-8 to ET-10, and ET-13 to ET-26. ET-7, ET-11, ET-12 and ET-23 are withdrawn. ET-16 runs first, because its answer decides whether the architecture stands.
 
 **Specifications first.** None. Each test gets a short test plan in docs/early-tests/ before it runs.
 
 **Success criteria.**
 1. Each test has a record in docs/early-tests/, with the method, the macOS versions and Macs used, the answer, and the evidence.
-2. Each test that touches Mail was run on macOS 26 and 27 on Apple silicon, and the Intel answer is recorded where it can differ.
-3. Each "no" has its fallback written into the requirements or a specification by pull request, with a decision record where the fallback changes the design.
-4. Code written for the tests lives in experiments/ and nothing in the product depends on it.
-5. The maintainer has reviewed every answer.
+2. Each test that touches Mail was run on macOS 26 and 27 on the M1 Mac, and the Intel answer is recorded where it can differ.
+3. The sandboxed extension reaches the service's launch agent through the app group name, or ET-16's fallback is adopted and the requirements are changed to match (ET-16, AC-9).
+4. Each "no" has its fallback written into the requirements or a specification by pull request, with a decision record where the fallback changes the design.
+5. Code written for the tests lives in experiments/ and nothing in the product depends on it.
+6. The maintainer has reviewed every answer.
 
 **The maintainer's part.** Running, or helping to run, the tests that need Mail on a real Mac, and reviewing the answers. Then the pace review, and dates if wanted.
 
-## M2: Signed mail
+## M3: Signed mail
 
 **Goal.** Mail shows signed PGP/MIME mail correctly, with the full trust model, and never crashes.
 
 **Scope.** US-1, US-3.1 to US-3.3, US-6.2 to US-6.4, US-6.7, US-7.5 to US-7.11, US-8.1, US-8.3, US-10.2, US-10.6, UK-1 to UK-6, UK-8 to UK-12, UK-14, UK-16, UK-17, UK-19, UK-20, UK-22 to UK-24, AC-11 to AC-16, AC-22, AC-26 to AC-28, FB-1, FB-2, FB-5, FB-6, FB-9, MS-1, MS-3 to MS-6, MS-8, MS-10, SEC-2 to SEC-5, SEC-10 to SEC-16, SEC-18, SEC-23, UI-2, UI-3, UI-12 to UI-19, AL-2, AL-7, QA-2, QA-3, QA-5, QA-8 and QA-9.
 
-The key manager appears here in a first cut, enough to import keys from GnuPG's export and to mark a key as verified (US-10.2, US-10.6, and the verifying part of UK-18). M5 completes it.
+The key manager appears here in a first cut, enough to import keys from GnuPG's export and to mark a key as verified (US-10.2, US-10.6, and the verifying part of UK-18). M6 completes it.
 
 **Specifications first.**
 - Message decoding: the fast path, MIME structure, the status each structure gets, header protection, and the limits.
@@ -94,7 +111,7 @@ The key manager appears here in a first cut, enough to import keys from GnuPG's 
 
 **The maintainer's part.** Approving the words on every banner, and two weeks of daily use.
 
-## M3: Encrypted mail
+## M4: Encrypted mail
 
 **Goal.** Mail decrypts PGP/MIME mail with keys in the keychain, and asks for authorisation only when the user chooses Decrypt.
 
@@ -109,12 +126,12 @@ The key manager appears here in a first cut, enough to import keys from GnuPG's 
 2. A stock sq uses the same keychain keys through Ruru's keystore server (US-9.3, ET-10).
 3. Screen lock, sleep and switching users end every authorisation window, in a test on a real Mac (UK-34).
 4. Tests show that no decrypted content reaches disk from Ruru's components (US-2.10), and that content without integrity protection is never decrypted (SEC-17).
-5. The M2 criteria still pass, now with encrypted mail in the corpus.
+5. The M3 criteria still pass, now with encrypted mail in the corpus.
 6. The maintainer has read encrypted mail in Mail with Ruru for two weeks, with no crash.
 
 **The maintainer's part.** Two weeks of daily use.
 
-## M4: Sending
+## M5: Sending
 
 **Goal.** Mail signs and encrypts outgoing mail, and refuses to send rather than send less protection than was asked for.
 
@@ -134,7 +151,7 @@ The key manager appears here in a first cut, enough to import keys from GnuPG's 
 
 **The maintainer's part.** Reviewing the security findings, and two weeks of daily use. From here, Ruru can replace GPG Mail day to day.
 
-## M5: Keys and setup
+## M6: Keys and setup
 
 **Goal.** Ruru Keys is complete for the first release, and a new user can set Ruru up without help.
 
@@ -157,7 +174,7 @@ The key manager appears here in a first cut, enough to import keys from GnuPG's 
 
 **The maintainer's part.** Checking the Dutch, and a setup run on a Mac that has never had Ruru.
 
-## M6: First release
+## M7: First release
 
 **Goal.** Ruru 1.0, signed, notarised and updatable, on every supported macOS.
 
@@ -185,9 +202,8 @@ Not planned in detail yet: the second release (US-10.4, US-13, US-14 and the web
 
 ## Open questions
 
-- **A Mac for the agents.** Builds and most tests can run on GitHub's macOS runners, but tests that need Mail itself (most of M1, and the daily-use criteria) need a real Mac with Mail signed in to a test account. Which Mac, and how do the agents reach it? (Blocks M1.)
-- **An Apple silicon Mac for the suite.** QA-6 runs macOS 26 and 27 in virtual machines on Apple silicon, and manta can't. Which Mac? (Blocks M6, and helps from M1.)
-- **Test mail accounts.** The committed corpus and the interoperability criteria need test accounts with Thunderbird, Proton Mail, Mailvelope, GnuPG and Delta Chat users at the other end. Which accounts, and who holds them? (Blocks M2.)
+- **Daily use.** The daily-use criteria in M3, M4 and M5 need the maintainer's everyday Mail on a supported macOS: 26 or 27. That means either moving everyday mail to the M1 Mac or another new one, or bringing forward the stretch goal of macOS 15.5 on manta (GN-10, PT-6). Which? (Blocks M3.)
+- **Test mail accounts.** The committed corpus and the interoperability criteria need test accounts with Thunderbird, Proton Mail, Mailvelope, GnuPG and Delta Chat users at the other end. Which accounts, and who holds them? (Blocks M3.)
 - **Private repo minutes.** strandkip/ruru-mail is private, so its CI minutes come out of a limited allowance, and macOS minutes cost more. Is that acceptable, or does the extension's CI run elsewhere? (Blocks M0.)
 
 ## Changing this plan
