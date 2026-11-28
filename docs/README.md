@@ -4,5 +4,6 @@
 - [decisions/](decisions/README.md): one record for each decision behind a requirement.
 - [reviews/](reviews/README.md): fresh-reader reviews of the requirements.
 - [context/](context/README.md): working notes for the next session.
+- [plan.md](plan.md): the implementation plan, with milestones and success criteria.
 
 Functional specifications will go in specs/. The requirements govern everything else here: where another document disagrees with them, the requirements win and the disagreement is flagged.
