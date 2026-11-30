@@ -29,7 +29,7 @@ Please use GitHub's private vulnerability reporting for this repo, not a public 
 ## Licence
 
 Ruru's own open-source code is under the ISC licence (see
-[LICENSE](LICENSE)). It is being written mostly with an AI model. It is
+[LICENCE](LICENCE)). It is being written mostly with an AI model. It is
 not settled whether copyright applies to such code. Where it does, these
 are the terms, and where it does not, nothing restricts its use: the end
-of LICENSE says so.
+of LICENCE says so.
