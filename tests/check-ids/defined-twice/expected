@@ -1,0 +1,2 @@
+docs/requirements/requirements.md: SEC-2 is defined more than once
+exit 1

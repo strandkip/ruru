@@ -1,0 +1,2 @@
+docs/plan.md: SEC-3 is not assigned to a milestone
+exit 1

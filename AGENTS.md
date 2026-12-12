@@ -49,6 +49,7 @@ The [Strandkip conventions](https://github.com/strandkip/conventions) cover lice
 - Tools for working on the repo go in [tools/](tools/). They must run with macOS's own sh and awk.
 - Write shell scripts for POSIX sh, with two-space indents, not tabs. Put `do` on a line of its own under `for`. In `case`, put each pattern on its own line with its commands indented below it, `;;` on a line of its own, and a blank line between arms.
 - Use awk rather than perl, and keep to what POSIX awk accepts, with no gawk-only features. macOS's awk is the one true awk, so test with it, or with original-awk on Linux.
+- Every tool has tests in [tests/](tests/), run by `make test`, which also runs check-ids over docs/. A change to a tool gets a test that fails without it. Run `make test SH=dash` and `make test SH="bash --posix"` too; CI also runs it on macOS.
 
 ## Working context
 

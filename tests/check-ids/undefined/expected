@@ -1,0 +1,6 @@
+docs/decisions/0002-second.md:3: US-4 is not defined
+docs/decisions/0002-second.md:3: US-1.4 is not defined
+docs/decisions/0002-second.md:6: SEC-9 is not defined
+docs/context/2026-12-12.md:3: GN-4 is not defined
+docs/specs/one.md:3: GN-3 is not defined
+exit 1
