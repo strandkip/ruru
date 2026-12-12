@@ -2,6 +2,8 @@
 
 Read this first. Everything in this repo is public.
 
+The [Strandkip conventions](https://github.com/strandkip/conventions) cover licensing, AI disclosure, languages, tests and writing across the organisation. Read them too; where this file is more specific, it wins.
+
 ## Start here
 
 1. [README.md](README.md): what Ruru is, and what's in this repo.
