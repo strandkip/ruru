@@ -59,3 +59,10 @@ Read this first. Everything in this repo is public.
 - Write in plain British English, as the requirements do.
 - Use English plurals, not Latin ones: syllabuses, not syllabi.
 - One space after a full stop.
+
+## Review
+
+`.github/workflows/review.yml` has Lumo review each pull request once,
+when it is opened or marked ready, as strandkip/conventions decision
+0011 describes. Check each finding against the code and answer it by
+number before changing anything; add the label `review` to ask again.
