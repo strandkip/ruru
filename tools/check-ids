@@ -27,9 +27,10 @@
 #    ID, such as **US-4.3**, is a definition; any other mention is a citation.
 # 2. Every ID cited in the requirements, the plan, the decision records, the
 #    context notes, the specifications and any files named is defined. A
-#    story number, such as US-4, stands for all of its criteria. A line that
-#    says "withdrawn" is not checked, since it may cite withdrawn IDs, which
-#    are no longer defined anywhere.
+#    story number, such as US-4, stands for all of its criteria. Citations
+#    on a line that says "withdrawn" are not checked, since they may be of
+#    withdrawn IDs, which are no longer defined anywhere; a bold ID on such
+#    a line is still a definition.
 # 3. In docs/plan.md, the first sentence of each Scope line, of the
 #    Throughout section and of the After the first release section together
 #    assign every ID exactly once. "AC-1 to AC-10" is a range, and so is
