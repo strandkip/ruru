@@ -49,7 +49,7 @@ The [Strandkip conventions](https://github.com/strandkip/conventions) cover lice
 - Tools for working on the repo go in [tools/](tools/). They must run with macOS's own sh and awk.
 - Write shell scripts for POSIX sh, with two-space indents, not tabs. Put `do` on a line of its own under `for`. In `case`, put each pattern on its own line with its commands indented below it, `;;` on a line of its own, and a blank line between arms.
 - Use awk rather than perl, and keep to what POSIX awk accepts, with no gawk-only features. macOS's awk is the one true awk, so test with it, or with original-awk on Linux.
-- Ruru has no regress suite and no `make test` yet, although strandkip/conventions decision 0007 asks for one: so far the repository is documents and one tool, check-ids, which is run by hand. The exemption ends with the first code, which comes with its tests and a `make test` that runs them (the maintainer, 12 December 2026; issue 6).
+- Ruru has no regress suite and no `make test` yet, although strandkip/conventions decision 0007 asks for one: so far the repository is documents and one tool, check-ids, which is run by hand. The exemption ends with the first code of Ruru itself (the service, the key manager, the command-line tool or the keystore server), which comes with its tests and a `make test` that runs them (the maintainer, 12 December 2026; issue 6).
 
 ## Working context
 
