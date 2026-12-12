@@ -27,11 +27,14 @@
 #    ID, such as **US-4.3**, is a definition; any other mention is a citation.
 # 2. Every ID cited in the requirements, the plan, the decision records, the
 #    context notes, the specifications and any files named is defined. A
-#    story number, such as US-4, stands for all of its criteria. A line that
-#    says "withdrawn" may cite withdrawn IDs.
+#    story number, such as US-4, stands for all of its criteria. Citations
+#    on a line that says "withdrawn" are not checked, since they may be of
+#    withdrawn IDs, which are no longer defined anywhere; a bold ID on such
+#    a line is still a definition.
 # 3. In docs/plan.md, the first sentence of each Scope line, of the
 #    Throughout section and of the After the first release section together
-#    assign every ID exactly once. "AC-1 to AC-10" is a range.
+#    assign every ID exactly once. "AC-1 to AC-10" is a range, and so is
+#    "US-2 to US-5", which takes in every criterion of those stories.
 #
 # The fresh-reader reviews are not checked: they describe drafts.
 #
@@ -122,6 +125,16 @@ function assignrange(a, b,    k, apre, amaj, amin, bmaj, bmin) {
   parts(b)
   bmaj = pmaj
   bmin = pmin
+  # A whole story at either end takes in all of its criteria.
+  if (a ~ /^US-[0-9]+$/) {
+    apre = "US"
+    amaj = substr(a, 4) + 0
+    amin = 0
+  }
+  if (b ~ /^US-[0-9]+$/) {
+    bmaj = substr(b, 4) + 0
+    bmin = 1000000
+  }
   for (k = 1; k <= nid; k++) {
     if (idpre[k] != apre) {
       continue
