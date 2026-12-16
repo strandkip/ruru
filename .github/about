@@ -1,0 +1,9 @@
+# What this repository is and where it stands, for its GitHub
+# description and topics and for https://github.com/strandkip. Keep it
+# true: change it in the same pull request as the work that changes it.
+# The keys are described in tools/profile in strandkip/conventions.
+rank: 100
+description: OpenPGP for macOS Mail.
+state: planning
+note: Requirements at version 1.0, and a plan.
+agents: OpenPGP (PGP/MIME) for macOS Mail. Nothing to install yet.
